@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MSX BASIC Games</title>
+  <meta name="description" content="Jocs clàssics d'MSX BASIC adaptats a HTML5 i jugables directament al navegador.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="crt-frame">
+    <header class="msx-header">
+      <div class="header-top">
+        <div class="msx-badge">MSX-BASIC · HTML5</div>
+        <a class="repo-link" href="https://github.com/isaacbordas/msxbasicgames" target="_blank" rel="noopener noreferrer">GitHub · msxbasicgames</a>
+      </div>
+      <h1>MSX BASIC GAMES</h1>
+      <p class="subtitle">Jocs clàssics d'MSX BASIC portats a HTML5 Canvas · <span class="blink">Ok</span></p>
+    </header>
+
+    <main class="container">
+      <section class="emulator-panel">
+        <div class="terminal-bar">
+          <span id="active-game-bar">JUGANT: BRAYSTOKE (1987)</span>
+          <div class="emulator-actions">
+            <button id="btn-reload" class="btn-secondary" type="button">Reiniciar joc</button>
+            <a id="btn-popout" class="btn-primary" href="braystoke.html">Pantalla completa</a>
+          </div>
+        </div>
+        <div class="iframe-wrap">
+          <iframe
+            id="emulator-frame"
+            src="braystoke.html"
+            title="Reproductor MSX BASIC Games"
+            allow="autoplay; fullscreen; gamepad"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="controls-hint">
+          <span id="active-controls"><strong>Controls:</strong> Fletxes / WASD · Espai / ESC · Botons tàctils en mòbil.</span>
+          <span><strong>Consell:</strong> Fes clic dins el joc per activar el teclat i el so.</span>
+        </div>
+      </section>
+
+      <section class="games-section">
+        <div class="section-header">
+          <h2>CATÀLEG DE JOCS</h2>
+        </div>
+        <div id="games-grid" class="games-grid"></div>
+      </section>
+    </main>
+
+    <footer class="msx-footer">
+      <p>msx.bordas.cat · Jocs clàssics MSX en HTML5 Canvas</p>
+    </footer>
+  </div>
+
+  <script src="games.js"></script>
+  <script>
+    (function () {
+      var games = window.MSX_GAMES || [];
+      var grid = document.getElementById("games-grid");
+      var frame = document.getElementById("emulator-frame");
+      var activeBar = document.getElementById("active-game-bar");
+      var activeControls = document.getElementById("active-controls");
+      var btnReload = document.getElementById("btn-reload");
+      var btnPopout = document.getElementById("btn-popout");
+
+      var currentUrl = games[0] ? games[0].htmlUrl : "braystoke.html";
+
+      function setActiveCard(gameId) {
+        var cards = grid.querySelectorAll(".game-card");
+        for (var i = 0; i < cards.length; i++) {
+          cards[i].classList.toggle("active", cards[i].dataset.id === gameId);
+        }
+      }
+
+      function launchHtmlGame(game) {
+        currentUrl = game.htmlUrl;
+        frame.src = currentUrl + "?t=" + Date.now();
+        btnPopout.href = game.htmlUrl;
+        activeBar.textContent = "JUGANT: " + game.title.toUpperCase() + " (" + game.year + ")";
+        activeControls.innerHTML = "<strong>Controls:</strong> " + game.controls;
+        setActiveCard(game.id);
+        frame.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      games.forEach(function (game, idx) {
+        var card = document.createElement("article");
+        card.className = "game-card" + (idx === 0 ? " active" : "");
+        card.dataset.id = game.id;
+
+        card.innerHTML =
+          '<div class="card-top">' +
+            '<span class="card-tag">' + game.year + ' · HTML5</span>' +
+            '<span class="card-author">' + game.author + '</span>' +
+          '</div>' +
+          '<h3>' + game.title + '</h3>' +
+          '<p>' + game.description + '</p>' +
+          '<p class="card-controls">' + game.controls + '</p>' +
+          '<div class="card-actions">' +
+            '<button type="button" class="btn-primary js-play">Jugar ara</button>' +
+            '<a class="btn-secondary" href="' + game.htmlUrl + '">Obrir directe</a>' +
+          '</div>';
+
+        card.querySelector(".js-play").addEventListener("click", function () {
+          launchHtmlGame(game);
+        });
+
+        grid.appendChild(card);
+      });
+
+      if (games[0]) {
+        activeBar.textContent = "JUGANT: " + games[0].title.toUpperCase() + " (" + games[0].year + ")";
+        activeControls.innerHTML = "<strong>Controls:</strong> " + games[0].controls;
+        btnPopout.href = games[0].htmlUrl;
+      }
+
+      btnReload.addEventListener("click", function () {
+        frame.src = currentUrl + "?t=" + Date.now();
+      });
+    })();
+  </script>
+</body>
+</html>

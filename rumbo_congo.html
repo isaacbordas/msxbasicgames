@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RUMBO CONGO · MSX BASIC (Guillermo Buxó Doniz, 1986)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #0c0d14;
+    color: #f4f4fa;
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #topbar {
+    width: 100%;
+    max-width: 760px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px 2px;
+    font-size: 12px;
+  }
+  .back-link {
+    color: #65dbef;
+    text-decoration: none;
+    background: #161824;
+    border: 1px solid #383b54;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-weight: bold;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .back-link:hover {
+    border-color: #65dbef;
+    background: #1e2132;
+  }
+  .game-badge {
+    color: #ded087;
+  }
+  #wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: calc(100% - 34px);
+    max-width: 760px;
+    padding: 4px 8px 8px;
+    gap: 6px;
+  }
+  #screen-frame {
+    position: relative;
+    width: 100%;
+    max-height: calc(100% - 74px);
+    aspect-ratio: 4 / 3;
+    background: #000;
+    border: 3px solid #383b54;
+    border-radius: 6px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  #controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 540px;
+    height: 64px;
+    padding: 0 4px;
+    gap: 10px;
+  }
+  .steer-group {
+    display: flex;
+    gap: 8px;
+  }
+  .btn {
+    background: #1c1e2e;
+    color: #f4f4fa;
+    border: 1px solid #4c4f70;
+    border-radius: 5px;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 14px;
+    height: 46px;
+    min-width: 52px;
+    padding: 0 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+  .btn:active, .btn.active { background: #3aa241; border-color: #74d07d; color: #fff; }
+  .btn-gas {
+    background: #9c342b;
+    border-color: #db6559;
+    min-width: 78px;
+  }
+  .btn-gas:active, .btn-gas.active { background: #db6559; }
+  .btn-mute { min-width: 44px; font-size: 12px; }
+  .hint {
+    font-size: 11px;
+    color: #9da0b8;
+    text-align: center;
+  }
+</style>
+</head>
+<body tabindex="0">
+<div id="topbar">
+  <a class="back-link" href="./index.html" target="_top">◄ TORNAR AL MENÚ</a>
+  <span class="game-badge">RUMBO CONGO · Guillermo Buxó (1986)</span>
+</div>
+<div id="wrapper">
+  <div id="screen-frame">
+    <canvas id="msx" width="256" height="192"></canvas>
+  </div>
+  <div id="controls">
+    <div class="steer-group">
+      <button class="btn" data-key="ArrowLeft">◄ ESQ</button>
+      <button class="btn" data-key="ArrowRight">DRE ►</button>
+    </div>
+    <div class="hint">◄ ► Girar · Espai / ▲ Gas</div>
+    <div class="steer-group">
+      <button class="btn btn-mute" id="muteBtn">🔊</button>
+      <button class="btn btn-gas" data-key="Space">GAS</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'msx_rumbocongo_hiscore';
+  const canvas = document.getElementById('msx');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  const PAL = [
+    '#000000', '#000000', '#3eb849', '#74d07d',
+    '#5955e0', '#8076f1', '#b95e51', '#65dbef',
+    '#db6559', '#ff897d', '#ccc35e', '#ded087',
+    '#3aa241', '#b766b5', '#cccccc', '#ffffff'
+  ];
+
+  function hexBytes(arr) { return arr.map(h => parseInt(h, 16)); }
+
+  const SPR_PLAYER = hexBytes([
+    '0F','1B','13','17','1F','37','3C','30','17','1F','1F','3F','3C','30','3F','1F',
+    'F0','D8','C8','EC','EC','3C','0C','E8','F8','F8','FC','3C','0C','FC','F8','F8'
+  ]);
+  const SPR_ENEMY = hexBytes([
+    '0F','1B','17','1F','18','13','1F','17','17','17','1F','17','13','18','1F','0F',
+    'F0','F8','F8','F8','18','C8','F8','E8','E8','E8','F8','E8','C8','18','F8','F0'
+  ]);
+  const SPR_POINTER = hexBytes([
+    '10','38','7C','FE','FE','7C','38','10','00','00','00','00','00','00','00','00',
+    '00','00','00','00','00','00','00','00','00','00','00','00','00','00','00','00'
+  ]);
+  const SPR_BARRIER = hexBytes([
+    '80','80','80','80','80','80','80','80','80','80','80','80','80','80','80','80',
+    '00','00','00','00','00','00','00','00','00','00','00','00','00','00','00','00'
+  ]);
+  const SPR_EXP1 = hexBytes([
+    '00','00','01','01','01','03','1F','0F','07','07','0E','0F','1D','03','03','07',
+    '00','00','00','00','FC','F8','F0','F0','F0','F8','18','00','00','00','00','00'
+  ]);
+  const SPR_EXP2 = hexBytes([
+    '06','03','18','10','C6','00','98','C0','90','04','50','72','14','00','1A','04',
+    '40','60','4C','04','20','0E','54','C8','12','00','16','20','0E','54','C8','10'
+  ]);
+
+  const STAGES = [
+    { name: 'CARRETERA DEL NILO',   bg: 14, border: 12, accent: 2,  line: 15, ice: false, narrow: false, obsCol: 4 },
+    { name: 'DESIERTO DEL SAHARA',  bg: 11, border: 10, accent: 6,  line: 15, ice: false, narrow: false, obsCol: 2 },
+    { name: 'LAGO CHAD',            bg: 14, border: 5,  accent: 7,  line: 15, ice: false, narrow: true,  obsCol: 3 },
+    { name: 'MONTAÑAS ADAMAOUA',    bg: 15, border: 7,  accent: 14, line: 4,  ice: true,  narrow: false, obsCol: 2 },
+    { name: 'SELVA DEL CONGO',      bg: 14, border: 12, accent: 2,  line: 11, ice: false, narrow: true,  obsCol: 4 }
+  ];
+
+  let audioCtx = null;
+  let muted = false;
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function beep(freq = 520, dur = 0.08, type = 'square', vol = 0.06, delay = 0) {
+    if (muted) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + dur);
+  }
+
+  const keys = {};
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Enter'].includes(e.code)) {
+      e.preventDefault();
+    }
+    keys[e.code] = true;
+    onKeyPress(e.code);
+  });
+  window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+  document.querySelectorAll('[data-key]').forEach(btn => {
+    const code = btn.dataset.key;
+    const down = (e) => { e.preventDefault(); keys[code] = true; btn.classList.add('active'); onKeyPress(code); };
+    const up = (e) => { e.preventDefault(); keys[code] = false; btn.classList.remove('active'); };
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointerleave', up);
+    btn.addEventListener('pointercancel', up);
+  });
+
+  document.getElementById('muteBtn').addEventListener('click', (e) => {
+    muted = !muted;
+    e.target.textContent = muted ? '🔇' : '🔊';
+  });
+
+  window.addEventListener('pointerdown', () => {
+    ensureAudio();
+    document.body.focus();
+  });
+
+  function loadHiScore() {
+    try {
+      const s = Number(localStorage.getItem(STORAGE_KEY));
+      return s > 0 ? s : 0;
+    } catch (_) { return 0; }
+  }
+  function saveHiScore(val) {
+    if (val > hiScore) {
+      hiScore = val;
+      try { localStorage.setItem(STORAGE_KEY, String(hiScore)); } catch (_) {}
+    }
+  }
+
+  let state = 'TITLE';
+  let level = 0;
+  let stage = 0;
+  let lives = 5;
+  let score = 0;
+  let hiScore = loadHiScore();
+  let carX = 72;
+  let speedV = 0;
+  let steerDir = 0;
+  let progT = 144;
+  let timeF = 87;
+  let scrollY = 0;
+  let obstacles = [];
+  let timer = 0;
+  let lastTimeTick = 0;
+
+  function onKeyPress(code) {
+    if (state === 'TITLE') {
+      if (code === 'ArrowUp' || code === 'ArrowDown' || code === 'KeyW' || code === 'KeyS') {
+        level = 1 - level;
+        beep(600, 0.05);
+      } else if (code === 'Space' || code === 'Enter') {
+        beep(880, 0.12);
+        lives = 5;
+        score = 0;
+        stage = 0;
+        beginBanner();
+      }
+    } else if (state === 'GAMEOVER' && timer <= 0 && (code === 'Space' || code === 'Enter')) {
+      state = 'TITLE';
+    }
+  }
+
+  function beginBanner() {
+    state = 'BANNER';
+    timer = 36;
+  }
+
+  function setupStage() {
+    const st = STAGES[stage];
+    let numObs = 3 + level;
+    if (level === 2) numObs = 5;
+    obstacles = [];
+    for (let c = 1; c <= numObs; c++) {
+      obstacles.push({
+        x: 32 + Math.floor(Math.random() * 112),
+        y: (c * 192 / numObs) - 16
+      });
+    }
+    progT = 144;
+    timeF = 87;
+    carX = st.narrow ? 72 : 32;
+    speedV = 0;
+    steerDir = 0;
+    lastTimeTick = performance.now();
+    beep(700, 0.15);
+    state = 'RACE';
+  }
+
+  function drawSprite(bytes, x, y, colIdx) {
+    ctx.fillStyle = PAL[colIdx];
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    for (let r = 0; r < 16; r++) {
+      const l = bytes[r];
+      const rt = bytes[r + 16];
+      for (let b = 0; b < 8; b++) {
+        if (l & (128 >> b)) ctx.fillRect(rx + b, ry + r, 1, 1);
+        if (rt & (128 >> b)) ctx.fillRect(rx + 8 + b, ry + r, 1, 1);
+      }
+    }
+  }
+
+  function drawText(txt, col, row, colorIdx = 15) {
+    ctx.fillStyle = PAL[colorIdx];
+    ctx.font = 'bold 8px "Courier New", monospace';
+    ctx.textBaseline = 'top';
+    for (let i = 0; i < txt.length; i++) {
+      ctx.fillText(txt[i], (col + i) * 8, row * 8);
+    }
+  }
+
+  function renderTitle() {
+    ctx.fillStyle = PAL[11];
+    ctx.fillRect(0, 0, 256, 192);
+
+    const cols = [15, 2];
+    [50, 80].forEach((cy, rIdx) => {
+      ctx.fillStyle = PAL[cols[rIdx]];
+      for (let cx = 80; cx <= 176; cx += 24) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+
+    drawText('R U M B O', 11, 6, 1);
+    drawText('C O N G O', 11, 10, 1);
+    drawText('GUILLERMO BUXO (1986)', 5, 1, 6);
+
+    drawText('NIVEL 1', 13, 15, 15);
+    drawText('NIVEL 2', 13, 17, 15);
+
+    const selY = level === 0 ? 15 : 17;
+    drawText('►', 11, selY, 6);
+    drawText('PULSA ESPACIO', 9, 21, 1);
+  }
+
+  function renderBanner() {
+    ctx.fillStyle = PAL[1];
+    ctx.fillRect(0, 0, 256, 192);
+    const st = STAGES[stage];
+    drawText('NIVEL ' + (level + 1), 11, 9, 15);
+    const col = Math.max(1, Math.floor(15 - st.name.length / 2));
+    drawText(st.name, col, 11, 11);
+  }
+
+  function renderRoadAndHUD() {
+    const st = STAGES[stage];
+    ctx.fillStyle = PAL[1];
+    ctx.fillRect(0, 0, 256, 192);
+
+    ctx.fillStyle = PAL[st.border];
+    ctx.fillRect(0, 0, 48, 192);
+    ctx.fillRect(128, 0, 48, 192);
+
+    ctx.fillStyle = PAL[st.bg];
+    ctx.fillRect(48, 0, 80, 192);
+
+    const off = Math.floor(scrollY) % 32;
+    ctx.fillStyle = PAL[st.accent];
+    for (let y = -32 + off; y < 192; y += 32) {
+      ctx.fillRect(14, y + 6, 12, 6);
+      ctx.fillRect(18, y + 2, 4, 14);
+      ctx.fillRect(148, y + 14, 12, 6);
+      ctx.fillRect(152, y + 10, 4, 14);
+    }
+
+    ctx.fillStyle = PAL[st.line];
+    ctx.fillRect(48, 0, 2, 192);
+    ctx.fillRect(126, 0, 2, 192);
+    for (let y = -32 + off; y < 192; y += 16) {
+      ctx.fillRect(87, y, 2, 8);
+    }
+
+    if (progT < 140.4) {
+      const fy = Math.floor((140.4 - progT) * 380);
+      for (let x = 56; x < 128; x += 8) {
+        ctx.fillStyle = ((x / 8) % 2 === 0) ? PAL[15] : PAL[1];
+        ctx.fillRect(x, fy, 8, 6);
+      }
+    }
+
+    drawText('RUMBO', 24, 0, 15);
+    drawText('CONGO', 24, 1, 15);
+    drawText('RECORD', 23, 4, 11);
+    drawText(String(hiScore).padStart(6, '0'), 24, 5, 15);
+    drawText('PUNTOS', 23, 7, 11);
+    drawText(String(score).padStart(6, '0'), 24, 8, 15);
+
+    drawText('VIDAS', 23, 11, 10);
+    drawText(String(lives), 25, 12, 15);
+
+    ctx.fillStyle = PAL[10];
+    ctx.fillRect(212, 88, 2, 64);
+    ctx.fillStyle = PAL[8];
+    ctx.fillRect(228, 88, 2, 64);
+
+    drawSprite(SPR_POINTER, 204, progT, 6);
+    drawSprite(SPR_POINTER, 220, timeF, 2);
+    drawSprite(SPR_PLAYER, 204, 170, 6);
+
+    if (st.narrow) {
+      drawSprite(SPR_BARRIER, 55, 150, 8);
+      drawSprite(SPR_BARRIER, 136, 150, 8);
+    }
+
+    for (const ob of obstacles) {
+      drawSprite(SPR_ENEMY, ob.x, ob.y, st.obsCol);
+    }
+  }
+
+  function updateRace(now) {
+    const st = STAGES[stage];
+
+    if (now - lastTimeTick >= 950) {
+      lastTimeTick = now;
+      timeF++;
+      if (timeF >= 144) {
+        saveHiScore(score);
+        state = 'GAMEOVER';
+        timer = 50;
+        beep(180, 0.3, 'sawtooth', 0.1);
+        return;
+      }
+    }
+
+    const left = keys['ArrowLeft'] || keys['KeyA'];
+    const right = keys['ArrowRight'] || keys['KeyD'];
+    const gas = keys['Space'] || keys['ArrowUp'] || keys['KeyW'] || keys['KeyZ'];
+
+    if (!st.ice) {
+      steerDir = right ? 3 : (left ? 7 : 0);
+    } else {
+      if (right) steerDir = 3;
+      else if (left) steerDir = 7;
+    }
+
+    const latStep = Math.max(0, (speedV / 16) - (speedV > 1 ? 0.5 : 0));
+    if (steerDir === 3 && carX < 156) carX += latStep;
+    if (steerDir === 7 && carX > 12) carX -= latStep;
+
+    if (speedV > 0) speedV = Math.max(0, speedV - 0.6);
+    if (gas) speedV = Math.min(40, speedV + 1.6);
+
+    if (speedV > 2 && Math.random() < 0.35) {
+      beep(65 + speedV * 3.5, 0.04, 'sawtooth', 0.025);
+    }
+
+    const moveStep = speedV * 0.22;
+    scrollY += moveStep;
+    progT -= speedV / 400;
+
+    if (progT < 140) {
+      if (carX >= 48 && carX <= 128) {
+        beep(784, 0.12); beep(1046, 0.2, 'square', 0.08, 0.12);
+        score += 1000;
+        saveHiScore(score);
+        state = 'STAGE_CLEAR';
+        timer = 40;
+        return;
+      } else {
+        progT = 140.1;
+      }
+    }
+
+    for (const ob of obstacles) {
+      ob.y += moveStep * 0.72 + (1.2 + level * 0.6);
+      if (ob.y > 192) {
+        ob.y = -16;
+        ob.x = 32 + Math.floor(Math.random() * 112);
+      }
+      if (Math.abs(carX - ob.x) < 12 && Math.abs(152 - ob.y) < 13) {
+        triggerCrash();
+        return;
+      }
+    }
+
+    if (st.narrow && (carX <= 56 || carX >= 128)) {
+      triggerCrash();
+      return;
+    }
+  }
+
+  function triggerCrash() {
+    beep(90, 0.35, 'sawtooth', 0.12);
+    state = 'CRASH';
+    timer = 28;
+  }
+
+  let lastFrame = 0;
+  function loop(now) {
+    if (now - lastFrame >= 33) {
+      lastFrame = now;
+      if (state === 'TITLE') {
+        renderTitle();
+      } else if (state === 'BANNER') {
+        renderBanner();
+        timer--;
+        if (timer <= 0) setupStage();
+      } else if (state === 'RACE') {
+        updateRace(now);
+        renderRoadAndHUD();
+        drawSprite(SPR_PLAYER, carX, 152, 8);
+      } else if (state === 'CRASH') {
+        renderRoadAndHUD();
+        drawSprite(timer > 14 ? SPR_EXP1 : SPR_EXP2, carX, 150, timer > 14 ? 13 : 8);
+        timer--;
+        if (timer <= 0) {
+          lives--;
+          if (lives <= 0) {
+            saveHiScore(score);
+            state = 'GAMEOVER';
+            timer = 45;
+          } else {
+            const st = STAGES[stage];
+            carX = st.narrow ? 72 : 32;
+            speedV = 0;
+            steerDir = 0;
+            for (const ob of obstacles) {
+              if (ob.y > 110) ob.y -= 95;
+            }
+            state = 'RACE';
+          }
+        }
+      } else if (state === 'STAGE_CLEAR') {
+        renderRoadAndHUD();
+        if (timeF < 144) {
+          timeF++;
+          score += 103;
+          saveHiScore(score);
+          beep(880, 0.03);
+        } else {
+          timer--;
+          if (timer <= 0) {
+            stage++;
+            if (stage >= 5) {
+              stage = 0;
+              if (level < 2) level++;
+              if (lives < 9) lives++;
+            }
+            beginBanner();
+          }
+        }
+      } else if (state === 'GAMEOVER') {
+        renderRoadAndHUD();
+        ctx.fillStyle = PAL[1];
+        ctx.fillRect(48, 76, 80, 28);
+        drawText('FIN DE JUEGO', 6, 10, 8);
+        if (timer > 0) timer--;
+        else drawText('ESPACIO', 8, 12, 15);
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
