@@ -3,55 +3,190 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MSX BASIC Games</title>
-  <meta name="description" content="Jocs clàssics d'MSX BASIC adaptats a HTML5 i jugables directament al navegador.">
+  <title>SONY MSX · MSX BASIC Games</title>
+  <meta name="description" content="Jocs clàssics d'MSX BASIC en un ordinador Sony HitBit i monitor CRT Sony Trinitron.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="crt-frame">
-    <header class="msx-header">
-      <div class="header-top">
-        <div class="msx-badge">MSX-BASIC · HTML5</div>
-        <a class="repo-link" href="https://github.com/isaacbordas/msxbasicgames" target="_blank" rel="noopener noreferrer">GitHub · msxbasicgames</a>
+  <div class="workstation">
+    <!-- MONITOR SONY TRINITRON -->
+    <section class="sony-monitor" aria-label="Monitor Sony Trinitron">
+      <div class="monitor-top-vents" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
       </div>
-      <h1>MSX BASIC GAMES</h1>
-      <p class="subtitle">Jocs clàssics d'MSX BASIC portats a HTML5 Canvas · <span class="blink">Ok</span></p>
-    </header>
 
-    <main class="container">
-      <section class="emulator-panel">
-        <div class="terminal-bar">
-          <span id="active-game-bar">JUGANT: BRAYSTOKE (1987)</span>
-          <div class="emulator-actions">
-            <button id="btn-reload" class="btn-secondary" type="button">Reiniciar joc</button>
-            <a id="btn-popout" class="btn-primary" href="braystoke.html">Pantalla completa</a>
+      <div class="monitor-bezel">
+        <div class="monitor-header">
+          <div class="sony-logo">SONY</div>
+          <div class="trinitron-badge">
+            <span class="tri-name">TRINITRON</span>
+            <span class="tri-model">COLOR COMPUTER MONITOR · KX-14MSX</span>
           </div>
         </div>
-        <div class="iframe-wrap">
-          <iframe
-            id="emulator-frame"
-            src="braystoke.html"
-            title="Reproductor MSX BASIC Games"
-            allow="autoplay; fullscreen; gamepad"
-            allowfullscreen>
-          </iframe>
-        </div>
-        <div class="controls-hint">
-          <span id="active-controls"><strong>Controls:</strong> Fletxes / WASD · Espai / ESC · Botons tàctils en mòbil.</span>
-          <span><strong>Consell:</strong> Fes clic dins el joc per activar el teclat i el so.</span>
-        </div>
-      </section>
 
-      <section class="games-section">
-        <div class="section-header">
-          <h2>CATÀLEG DE JOCS</h2>
+        <div class="crt-housing">
+          <div class="crt-screen" id="crt-screen">
+            <iframe
+              id="emulator-frame"
+              src="braystoke.html?embed=1"
+              title="Pantalla CRT Sony Trinitron"
+              allow="autoplay; fullscreen; gamepad"
+              allowfullscreen>
+            </iframe>
+            <div class="crt-scanlines" id="crt-scanlines" aria-hidden="true"></div>
+            <div class="crt-glass" aria-hidden="true"></div>
+            <div class="crt-poweroff" id="crt-poweroff" aria-hidden="true"></div>
+          </div>
         </div>
-        <div id="games-grid" class="games-grid"></div>
-      </section>
-    </main>
 
-    <footer class="msx-footer">
-      <p>msx.bordas.cat · Jocs clàssics MSX en HTML5 Canvas</p>
+        <div class="monitor-controls">
+          <div class="mon-left-controls">
+            <div class="power-unit">
+              <span class="led led-green on" id="mon-led"></span>
+              <button type="button" class="hw-btn hw-btn-power" id="btn-power" title="Encendre / Apagar monitor">POWER</button>
+            </div>
+            <button type="button" class="hw-btn active" id="btn-scanlines" title="Activar o desactivar línies CRT">CRT</button>
+            <button type="button" class="hw-btn" id="btn-reload" title="Reiniciar cartutx actual">RESET</button>
+            <a class="hw-btn hw-link" id="btn-popout" href="braystoke.html" title="Obrir el joc a pantalla completa">AMPLIAR</a>
+          </div>
+
+          <div class="mon-dials">
+            <div class="dial-item" title="Clic per ajustar brillantor">
+              <button type="button" class="rotary-knob" id="knob-bright" aria-label="Brillantor"></button>
+              <span>BRIGHT</span>
+            </div>
+            <div class="dial-item" title="Clic per ajustar contrast">
+              <button type="button" class="rotary-knob" id="knob-contrast" aria-label="Contrast"></button>
+              <span>CONTRAST</span>
+            </div>
+            <div class="dial-item" aria-hidden="true">
+              <div class="rotary-knob static"></div>
+              <span>CHROMA</span>
+            </div>
+            <div class="dial-item" aria-hidden="true">
+              <div class="rotary-knob static"></div>
+              <span>H-HOLD</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLL / CONNECTOR DEL MONITOR -->
+    <div class="monitor-stand" aria-hidden="true">
+      <div class="stand-neck">
+        <span class="stand-cable">RGB 8-PIN · AUDIO</span>
+      </div>
+    </div>
+
+    <!-- ORDINADOR SONY HITBIT MSX -->
+    <section class="msx-computer" aria-label="Ordinador Sony HitBit MSX">
+      <div class="msx-top-deck">
+        <div class="msx-branding">
+          <div class="msx-brand-row">
+            <span class="sony-logo small">SONY</span>
+            <span class="hitbit-badge">HitBit</span>
+            <span class="msx-emblem">MSX</span>
+          </div>
+          <div class="msx-spec-line">HB-75P PERSONAL COMPUTER · 64KB RAM · MSX-BASIC</div>
+        </div>
+
+        <div class="msx-status-panel">
+          <div class="status-led-group">
+            <span class="led led-green on"></span>
+            <span class="led-label">POWER</span>
+          </div>
+          <div class="status-led-group">
+            <span class="led led-amber on"></span>
+            <span class="led-label">CAPS</span>
+          </div>
+          <div class="status-led-group">
+            <span class="led led-red" id="load-led"></span>
+            <span class="led-label">READ</span>
+          </div>
+          <a class="github-plate" href="https://github.com/isaacbordas/msxbasicgames" target="_blank" rel="noopener noreferrer">GITHUB</a>
+        </div>
+      </div>
+
+      <!-- RANURES DE CARTUTXOS (SELECTORS DE JOC) -->
+      <div class="cartridge-bay">
+        <div class="bay-header">
+          <span>CARTRIDGE SLOTS · TRIA UN JOC PER CARREGAR</span>
+          <span id="active-game-bar">SLOT 1: BRAYSTOKE (1987)</span>
+        </div>
+        <div id="games-grid" class="slots-grid"></div>
+      </div>
+
+      <!-- TECLAT INTEGRAT SONY MSX -->
+      <div class="msx-keyboard-well" aria-hidden="true">
+        <div class="kb-fn-row">
+          <div class="kb-fn-group">
+            <span class="key key-fn">F1</span>
+            <span class="key key-fn">F2</span>
+            <span class="key key-fn">F3</span>
+            <span class="key key-fn">F4</span>
+            <span class="key key-fn">F5</span>
+          </div>
+          <div class="kb-fn-group">
+            <span class="key key-stop">STOP</span>
+            <span class="key key-fn">SELECT</span>
+            <span class="key key-sys">HOME</span>
+            <span class="key key-sys">INS</span>
+            <span class="key key-sys">DEL</span>
+          </div>
+        </div>
+
+        <div class="kb-main-grid">
+          <div class="kb-alpha">
+            <div class="kb-row">
+              <span class="key key-sys">ESC</span>
+              <span class="key">1</span><span class="key">2</span><span class="key">3</span><span class="key">4</span><span class="key">5</span>
+              <span class="key">6</span><span class="key">7</span><span class="key">8</span><span class="key">9</span><span class="key">0</span>
+              <span class="key">-</span><span class="key">=</span><span class="key key-sys key-bs">BS</span>
+            </div>
+            <div class="kb-row">
+              <span class="key key-sys key-tab">TAB</span>
+              <span class="key">Q</span><span class="key">W</span><span class="key">E</span><span class="key">R</span><span class="key">T</span>
+              <span class="key">Y</span><span class="key">U</span><span class="key">I</span><span class="key">O</span><span class="key">P</span>
+              <span class="key">[</span><span class="key">]</span><span class="key key-ret">RET</span>
+            </div>
+            <div class="kb-row">
+              <span class="key key-fn key-ctrl">CTRL</span>
+              <span class="key">A</span><span class="key">S</span><span class="key">D</span><span class="key">F</span><span class="key">G</span>
+              <span class="key">H</span><span class="key">J</span><span class="key">K</span><span class="key">L</span>
+              <span class="key">;</span><span class="key">'</span><span class="key">`</span>
+            </div>
+            <div class="kb-row">
+              <span class="key key-fn key-shift">SHIFT</span>
+              <span class="key">Z</span><span class="key">X</span><span class="key">C</span><span class="key">V</span><span class="key">B</span>
+              <span class="key">N</span><span class="key">M</span><span class="key">,</span><span class="key">.</span><span class="key">/</span>
+              <span class="key key-fn key-shift">SHIFT</span>
+            </div>
+            <div class="kb-row kb-bottom-row">
+              <span class="key key-sys">CAPS</span>
+              <span class="key key-fn">GRAPH</span>
+              <span class="key key-space">SPACE</span>
+              <span class="key key-fn">CODE</span>
+            </div>
+          </div>
+
+          <div class="kb-arrows">
+            <span class="key key-arrow key-up">▲</span>
+            <span class="key key-arrow key-left">◄</span>
+            <span class="key key-arrow key-down">▼</span>
+            <span class="key key-arrow key-right">►</span>
+          </div>
+        </div>
+
+        <div class="kb-footer-hint">
+          <span id="active-controls"><strong>Controls actius:</strong> Fletxes / WASD · Espai / ESC</span>
+          <span>Fes clic dins la pantalla del monitor SONY per capturar el teclat i activar el so.</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="desk-footer">
+      <span>msx.bordas.cat · Homenatge Sony HitBit MSX &amp; Sony Trinitron</span>
     </footer>
   </div>
 
@@ -61,64 +196,128 @@
       var games = window.MSX_GAMES || [];
       var grid = document.getElementById("games-grid");
       var frame = document.getElementById("emulator-frame");
+      var crtScreen = document.getElementById("crt-screen");
       var activeBar = document.getElementById("active-game-bar");
       var activeControls = document.getElementById("active-controls");
       var btnReload = document.getElementById("btn-reload");
       var btnPopout = document.getElementById("btn-popout");
+      var btnScanlines = document.getElementById("btn-scanlines");
+      var btnPower = document.getElementById("btn-power");
+      var monLed = document.getElementById("mon-led");
+      var loadLed = document.getElementById("load-led");
+      var knobBright = document.getElementById("knob-bright");
+      var knobContrast = document.getElementById("knob-contrast");
 
       var currentUrl = games[0] ? games[0].htmlUrl : "braystoke.html";
+      var powerOn = true;
+      var brightIdx = 1;
+      var contrastIdx = 1;
+      var brightVals = [0.85, 1.0, 1.15];
+      var contrastVals = [0.9, 1.05, 1.22];
+      var knobAngles = [-35, 0, 35];
 
-      function setActiveCard(gameId) {
-        var cards = grid.querySelectorAll(".game-card");
+      function flashReadLed() {
+        loadLed.classList.add("on");
+        setTimeout(function () { loadLed.classList.remove("on"); }, 650);
+      }
+
+      function applyCrtFilter() {
+        frame.style.filter = "brightness(" + brightVals[brightIdx] + ") contrast(" + contrastVals[contrastIdx] + ")";
+        knobBright.style.transform = "rotate(" + knobAngles[brightIdx] + "deg)";
+        knobContrast.style.transform = "rotate(" + knobAngles[contrastIdx] + "deg)";
+      }
+
+      function setActiveSlot(gameId) {
+        var cards = grid.querySelectorAll(".cartridge-slot");
         for (var i = 0; i < cards.length; i++) {
-          cards[i].classList.toggle("active", cards[i].dataset.id === gameId);
+          cards[i].classList.toggle("inserted", cards[i].dataset.id === gameId);
         }
       }
 
-      function launchHtmlGame(game) {
+      function launchGame(game, slotNum) {
         currentUrl = game.htmlUrl;
-        frame.src = currentUrl + "?t=" + Date.now();
+        frame.src = currentUrl + "?embed=1&t=" + Date.now();
         btnPopout.href = game.htmlUrl;
-        activeBar.textContent = "JUGANT: " + game.title.toUpperCase() + " (" + game.year + ")";
-        activeControls.innerHTML = "<strong>Controls:</strong> " + game.controls;
-        setActiveCard(game.id);
-        frame.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        activeBar.textContent = "SLOT " + slotNum + ": " + game.title.toUpperCase() + " (" + game.year + ")";
+        activeControls.innerHTML = "<strong>Controls actius:</strong> " + game.controls;
+        setActiveSlot(game.id);
+        flashReadLed();
+        if (!powerOn) {
+          powerOn = true;
+          crtScreen.classList.remove("off");
+          monLed.classList.add("on");
+        }
       }
 
       games.forEach(function (game, idx) {
-        var card = document.createElement("article");
-        card.className = "game-card" + (idx === 0 ? " active" : "");
-        card.dataset.id = game.id;
+        var slotNum = idx + 1;
+        var slot = document.createElement("article");
+        slot.className = "cartridge-slot" + (idx === 0 ? " inserted" : "");
+        slot.dataset.id = game.id;
 
-        card.innerHTML =
-          '<div class="card-top">' +
-            '<span class="card-tag">' + game.year + ' · HTML5</span>' +
-            '<span class="card-author">' + game.author + '</span>' +
+        slot.innerHTML =
+          '<div class="slot-meta">' +
+            '<span class="slot-id">SLOT ' + slotNum + '</span>' +
+            '<span class="slot-indicator"><i class="led led-red"></i> EN ÚS</span>' +
           '</div>' +
-          '<h3>' + game.title + '</h3>' +
-          '<p>' + game.description + '</p>' +
-          '<p class="card-controls">' + game.controls + '</p>' +
-          '<div class="card-actions">' +
-            '<button type="button" class="btn-primary js-play">Jugar ara</button>' +
-            '<a class="btn-secondary" href="' + game.htmlUrl + '">Obrir directe</a>' +
+          '<div class="cartridge-body">' +
+            '<div class="cartridge-grip"></div>' +
+            '<div class="cartridge-label">' +
+              '<div class="label-top">' +
+                '<strong>' + game.title + '</strong>' +
+                '<span>' + game.year + '</span>' +
+              '</div>' +
+              '<div class="label-author">' + game.author + '</div>' +
+              '<p>' + game.description + '</p>' +
+              '<div class="label-controls">' + game.controls + '</div>' +
+            '</div>' +
+            '<div class="cartridge-actions">' +
+              '<button type="button" class="msx-btn msx-btn-load js-play">INSERTAR / JUGAR</button>' +
+              '<a class="msx-btn msx-btn-open" href="' + game.htmlUrl + '">PANTALLA COMPLETA</a>' +
+            '</div>' +
           '</div>';
 
-        card.querySelector(".js-play").addEventListener("click", function () {
-          launchHtmlGame(game);
+        slot.querySelector(".js-play").addEventListener("click", function () {
+          launchGame(game, slotNum);
         });
 
-        grid.appendChild(card);
+        grid.appendChild(slot);
       });
 
       if (games[0]) {
-        activeBar.textContent = "JUGANT: " + games[0].title.toUpperCase() + " (" + games[0].year + ")";
-        activeControls.innerHTML = "<strong>Controls:</strong> " + games[0].controls;
+        activeBar.textContent = "SLOT 1: " + games[0].title.toUpperCase() + " (" + games[0].year + ")";
+        activeControls.innerHTML = "<strong>Controls actius:</strong> " + games[0].controls;
         btnPopout.href = games[0].htmlUrl;
       }
 
       btnReload.addEventListener("click", function () {
-        frame.src = currentUrl + "?t=" + Date.now();
+        frame.src = currentUrl + "?embed=1&t=" + Date.now();
+        flashReadLed();
       });
+
+      btnScanlines.addEventListener("click", function () {
+        var enabled = crtScreen.classList.toggle("no-scanlines");
+        btnScanlines.classList.toggle("active", !enabled);
+      });
+
+      btnPower.addEventListener("click", function () {
+        powerOn = !powerOn;
+        crtScreen.classList.toggle("off", !powerOn);
+        monLed.classList.toggle("on", powerOn);
+      });
+
+      knobBright.addEventListener("click", function () {
+        brightIdx = (brightIdx + 1) % brightVals.length;
+        applyCrtFilter();
+      });
+
+      knobContrast.addEventListener("click", function () {
+        contrastIdx = (contrastIdx + 1) % contrastVals.length;
+        applyCrtFilter();
+      });
+
+      applyCrtFilter();
+      flashReadLed();
     })();
   </script>
 </body>
